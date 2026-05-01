@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Masterclass: Psychology, Price Action & SMC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Neutrals with Subdued Accents (Stone, Amber, Emerald, Rose) -->
+    <!-- Application Structure Plan: A tabbed dashboard layout. Trading involves distinct but interconnected pillars (Psychology, Basics, Advanced, Strategy). A tabbed interface prevents cognitive overload, allowing users to focus on one discipline at a time. The flow moves from foundational (Psychology) to structural (S/R), then to advanced mechanics (SMC), and finally to application (Gold/MTF). -->
+    <!-- Visualization & Content Choices: 
+         - Psychology: Text cards & Interactive Radar Chart to compare Pro vs Amateur mindset.
+         - Candlesticks: CSS-styled HTML blocks acting as visual symbols (NO SVG) for interaction.
+         - Support/Resistance: Chart.js Line chart simulating price action with static horizontal datasets acting as key levels.
+         - FVG/OB: CSS grid layouts mimicking candle formations to visually explain the gap/block mechanics without images.
+         - MTF Analysis: Interactive toggle buttons that update a text/insight area. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            height: 400px;
+            max-height: 450px;
+        }
+        @media (max-width: 768px) {
+            .chart-container { height: 300px; }
+        }
+
+        .tab-btn.active {
+            border-bottom: 2px solid #ca8a04;
+            color: #ca8a04;
+            font-weight: 600;
+        }
+        
+        .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .tab-content.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .candle-stick {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 30px;
+        }
+        .wick { width: 2px; background-color: #57534e; }
+        .body-bull { width: 20px; background-color: #10b981; border: 1px solid #059669; }
+        .body-bear { width: 20px; background-color: #ef4444; border: 1px solid #b91c1c; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-amber-200">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-stone-900 tracking-tight">Trade<span class="text-amber-600">Master</span></span>
+                </div>
+                <div class="hidden sm:flex space-x-8 items-center overflow-x-auto" id="nav-tabs">
+                    <button class="tab-btn active px-1 py-4 text-sm font-medium text-stone-500 hover:text-stone-700 whitespace-nowrap" data-target="psychology">1. Psychology</button>
+                    <button class="tab-btn px-1 py-4 text-sm font-medium text-stone-500 hover:text-stone-700 whitespace-nowrap" data-target="priceaction">2. Price Action & Candles</button>
+                    <button class="tab-btn px-1 py-4 text-sm font-medium text-stone-500 hover:text-stone-700 whitespace-nowrap" data-target="smc">3. SMC (FVG & OB)</button>
+                    <button class="tab-btn px-1 py-4 text-sm font-medium text-stone-500 hover:text-stone-700 whitespace-nowrap" data-target="strategy">4. Gold & MTF Strategy</button>
+                </div>
+                <div class="sm:hidden flex items-center">
+                    <select id="mobile-nav" class="bg-stone-100 border-none text-sm font-medium p-2 rounded-md focus:ring-amber-500 focus:border-amber-500">
+                        <option value="psychology">1. Psychology</option>
+                        <option value="priceaction">2. Price Action</option>
+                        <option value="smc">3. SMC (FVG/OB)</option>
+                        <option value="strategy">4. Gold & Strategy</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <section id="psychology" class="tab-content active">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-stone-900 mb-2">Trading Psychology: The Foundation</h1>
+                <p class="text-lg text-stone-600">Trading mein 20% strategy hai aur 80% psychology. Agar mind control mein nahi hai, toh best setup bhi fail ho jayega. Master your emotions before mastering the charts.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <h2 class="text-xl font-semibold mb-4 text-amber-700">4 Deadly Emotions (Dushman)</h2>
+                    <ul class="space-y-4">
+                        <li class="flex flex-col">
+                            <span class="font-bold text-stone-900">1. FOMO (Fear of Missing Out)</span>
+                            <span class="text-sm text-stone-600">Market tezi se upar ja raha hai, aur aap bina setup ke jump karte ho. Yeh sabse bada trap hai. <i>Cure: Let it go. Market kal bhi khulega.</i></span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="font-bold text-stone-900">2. Revenge Trading</span>
+                            <span class="text-sm text-stone-600">Ek loss ke baad gusse mein turant dusra trade lena loss recover karne ke liye. <i>Cure: Screen band karo. Take a walk.</i></span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="font-bold text-stone-900">3. Greed (Lalach)</span>
+                            <span class="text-sm text-stone-600">Profit target hit hone ke baad bhi hold karna, aur wapas loss mein aana. <i>Cure: Take partials. Stick to your Take Profit (TP).</i></span>
+                        </li>
+                        <li class="flex flex-col">
+                            <span class="font-bold text-stone-900">4. Fear (Darr)</span>
+                            <span class="text-sm text-stone-600">Setup ban raha hai par loss ke darr se entry na lena. <i>Cure: Proper Risk Management. Agar 1% risk hai, toh darr kaisa?</i></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col items-center justify-center">
+                    <h2 class="text-xl font-semibold mb-4 w-full text-center">Mindset Profile: Pro vs Amateur</h2>
+                    <div class="w-full h-64 relative">
+                        <canvas id="psychChart"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-4 text-center">Data represents relative focus areas of successful vs struggling traders.</p>
+                </div>
+            </div>
+
+            <div class="bg-stone-800 text-stone-50 p-6 rounded-xl shadow-md">
+                <h3 class="text-lg font-bold text-amber-400 mb-2">Golden Rule of Capital Preservation</h3>
+                <p class="text-sm leading-relaxed">Kabhi bhi ek trade mein apne capital ka <strong>1% se 2%</strong> se zyada risk mat lo. Agar aapke paas $1000 hain, toh maximum loss per trade $10-$20 hona chahiye. This guarantees you stay in the game long enough to learn and win.</p>
+            </div>
+        </section>
+
+
+        <section id="priceaction" class="tab-content">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-stone-900 mb-2">Price Action & Candlesticks</h1>
+                <p class="text-lg text-stone-600">Price is the king. Indicators lag karte hain, par candles aur Support/Resistance real-time data dete hain.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 mb-8">
+                <h2 class="text-xl font-semibold mb-4">Support & Resistance (S/R)</h2>
+                <p class="text-sm text-stone-600 mb-6"><strong>Support</strong> wo floor hai jahan buyers strong hain aur price ko girne se rokte hain. <strong>Resistance</strong> wo ceiling hai jahan sellers active hote hain. Jab Support toot-ta hai, wo Resistance ban jata hai (and vice-versa).</p>
+                
+                <div class="chart-container">
+                    <canvas id="srChart"></canvas>
+                </div>
+                <div class="flex justify-center mt-4 space-x-4 text-sm">
+                    <span class="flex items-center"><span class="w-3 h-3 bg-rose-500 inline-block mr-1"></span> Resistance</span>
+                    <span class="flex items-center"><span class="w-3 h-3 bg-emerald-500 inline-block mr-1"></span> Support</span>
+                    <span class="flex items-center"><span class="w-3 h-3 bg-stone-800 inline-block mr-1"></span> Price Path</span>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-stone-900 mb-4">Most Powerful Candlestick Patterns</h2>
+            <p class="text-sm text-stone-600 mb-6">Click on a pattern to understand the psychology behind it.</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="candle-grid">
+            </div>
+
+            <div id="candle-detail" class="mt-8 bg-stone-100 p-6 rounded-xl hidden border border-stone-200 transition-all">
+                <h3 id="cd-title" class="text-xl font-bold text-stone-900 mb-2"></h3>
+                <p id="cd-desc" class="text-stone-700"></p>
+            </div>
+        </section>
+
+
+        <section id="smc" class="tab-content">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-stone-900 mb-2">Smart Money Concepts (SMC)</h1>
+                <p class="text-lg text-stone-600">Retail traders Support/Resistance dekhte hain. Institutions (Smart Money) Liquidity, Order Blocks aur FVG dekhte hain. Follow the big money.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-stone-900">Fair Value Gap (FVG)</h2>
+                        <span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded">Imbalance</span>
+                    </div>
+                    <p class="text-sm text-stone-600 mb-4">Jab market mein achanak se bahut aggressive buying ya selling hoti hai, toh price ek gap chhod deta hai jahan opposite side ki trading nahi hui. Market aksar is gap ko "fill" karne wapas aata hai.</p>
+                    
+                    <div class="flex justify-center items-center space-x-2 bg-stone-50 p-4 rounded border border-stone-200">
+                        <div class="candle-stick"><div class="wick h-4"></div><div class="body-bull h-12"></div><div class="wick h-16"></div></div>
+                        
+                        <div class="candle-stick relative">
+                            <div class="wick h-2"></div><div class="body-bull h-32"></div><div class="wick h-2"></div>
+                            <div class="absolute w-full h-12 bg-amber-300 opacity-40 top-10 border-y border-amber-500 animate-pulse"></div>
+                            <span class="absolute -right-12 top-14 text-xs font-bold text-amber-700">FVG</span>
+                        </div>
+                        
+                        <div class="candle-stick"><div class="wick h-14"></div><div class="body-bull h-10"></div><div class="wick h-6"></div></div>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-4 italic">Notice the gap between Candle 1's high and Candle 3's low. That empty space in Candle 2's body is the FVG.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-stone-900">Order Block (OB)</h2>
+                        <span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded">Footprint</span>
+                    </div>
+                    <p class="text-sm text-stone-600 mb-4">Order block ek specific candle hai jahan institutional players ne apne bade orders place kiye hain ek sudden impulsive move se pehle. Ye high probability reversal zones hote hain.</p>
+                    
+                    <div class="flex justify-center items-end space-x-2 bg-stone-50 p-4 rounded border border-stone-200 h-48 relative">
+                        <div class="absolute left-10 bottom-6 w-16 h-12 border-2 border-dashed border-stone-800 bg-stone-200 bg-opacity-50 flex items-center justify-center z-10 text-xs font-bold">Bullish OB</div>
+                        
+                        <div class="candle-stick"><div class="wick h-8"></div><div class="body-bear h-16"></div><div class="wick h-4"></div></div>
+                        <div class="candle-stick"><div class="wick h-4"></div><div class="body-bear h-10"></div><div class="wick h-2"></div></div>
+                        
+                        <div class="candle-stick z-20"><div class="wick h-6"></div><div class="body-bear h-8 relative"><div class="absolute -bottom-2 -left-2 -right-2 h-1 bg-emerald-500"></div></div><div class="wick h-4"></div></div>
+                        
+                        <div class="candle-stick"><div class="wick h-2"></div><div class="body-bull h-24"></div><div class="wick h-8"></div></div>
+                        <div class="candle-stick"><div class="wick h-4"></div><div class="body-bull h-20"></div><div class="wick h-6"></div></div>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-4 italic">The last bearish candle before the strong bullish push that breaks structure is the Bullish Order Block. Institutions often retest this area.</p>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                <h2 class="text-xl font-bold text-stone-900 mb-4">Sudden Buying / Sudden Selling (Liquidity Grabs)</h2>
+                <p class="text-sm text-stone-700 leading-relaxed">
+                    Market makers ko apne huge orders fill karne ke liye Liquidity (doosre traders ke Stop Losses) ki zaroorat hoti hai. 
+                    <br><br>
+                    <strong>Sudden Spike (Stop Hunt):</strong> Jab price achanak ek major Support ya Resistance ko break karta hai, bahut tezi se wapas ghoom jata hai. Retailers breakout pe enter karte hain ya unke SL hit hote hain, aur Smart Money wahan se opposite direction mein trade leti hai.
+                    <br><br>
+                    <strong>Lesson:</strong> Wait for a candle close. Agar koi candle S/R level ke bahar sirf wick banati hai aur wapas andar close hoti hai (Fakeout), wo ek strong signal hai sudden reversal ka. Use FVG and OB for entries after the liquidity is swept.
+                </p>
+            </div>
+        </section>
+
+
+        <section id="strategy" class="tab-content">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-stone-900 mb-2">Strategies & Deep Analysis</h1>
+                <p class="text-lg text-stone-600">Bringing it all together for Forex & Gold trading.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-amber-50 p-6 rounded-xl border border-amber-200">
+                        <h2 class="text-2xl font-bold text-amber-900 mb-4 flex items-center">
+                            <span class="text-3xl mr-2">🪙</span> XAUUSD (Gold) Master Strategy
+                        </h2>
+                        <ul class="space-y-3 text-sm text-amber-950">
+                            <li><strong class="text-amber-800">1. High Volatility & Respect for Levels:</strong> Gold bahut volatile hai. Yeh apne technical levels (S/R, FVG) ko bahut strongly respect karta hai. Precise entry zaroori hai.</li>
+                            <li><strong class="text-amber-800">2. USD Correlation:</strong> Gold is paired with USD. Jab Dollar Index (DXY) strong hota hai, Gold usually girta hai. Hamesha trade se pehle Forex Factory pe USD news check karein.</li>
+                            <li><strong class="text-amber-800">3. London & NY Session Overlap:</strong> Sabse best moves Gold mein Indian time ke hisaab se sham 6:00 PM se 9:30 PM ke beech aate hain jab dono sessions open hote hain.</li>
+                            <li><strong class="text-amber-800">4. The "Round Number" Effect:</strong> Gold psychological round numbers (like 2000, 2020, 2050) par strong reaction deta hai. Inn levels par Order Blocks dhoondhein.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                        <div class="flex justify-between items-end mb-4">
+                            <h2 class="text-xl font-bold text-stone-900">Multi-Timeframe Analysis (MTFA)</h2>
+                            <div class="flex space-x-2">
+                                <button class="mtf-btn active bg-stone-800 text-white px-3 py-1 rounded text-xs" data-tf="htf">HTF (Daily/H4)</button>
+                                <button class="mtf-btn bg-stone-200 text-stone-700 px-3 py-1 rounded text-xs" data-tf="itf">ITF (H1)</button>
+                                <button class="mtf-btn bg-stone-200 text-stone-700 px-3 py-1 rounded text-xs" data-tf="ltf">LTF (M15/M5)</button>
+                            </div>
+                        </div>
+                        
+                        <div id="mtf-content" class="bg-stone-50 p-4 rounded border border-stone-200 min-h-[120px] transition-all">
+                            <h4 class="font-bold text-stone-800 mb-2">Higher Timeframe (Daily/4-Hour) - The GPS</h4>
+                            <p class="text-sm text-stone-600">Yahan hum OVERALL TREND dekhte hain. Kya market Higher Highs bana raha hai ya Lower Lows? Identify major Support/Resistance, weekly/daily FVG aur Order Blocks yahan mark karein. <i>Rule: Never trade against the HTF trend.</i></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-stone-900 text-white p-6 rounded-xl">
+                    <h3 class="text-lg font-bold text-amber-400 mb-4">The "Perfect" Setup Checklist</h3>
+                    <div class="space-y-4 text-sm">
+                        <label class="flex items-start space-x-3">
+                            <input type="checkbox" class="mt-1 rounded text-amber-500 focus:ring-amber-500 bg-stone-700 border-stone-600">
+                            <span>Is the trade in the direction of Daily/H4 trend?</span>
+                        </label>
+                        <label class="flex items-start space-x-3">
+                            <input type="checkbox" class="mt-1 rounded text-amber-500 focus:ring-amber-500 bg-stone-700 border-stone-600">
+                            <span>Has price reached a key HTF Point of Interest (POI) like an Order Block or S/R level?</span>
+                        </label>
+                        <label class="flex items-start space-x-3">
+                            <input type="checkbox" class="mt-1 rounded text-amber-500 focus:ring-amber-500 bg-stone-700 border-stone-600">
+                            <span>Did price sweep lower timeframe liquidity (Stop Hunt)?</span>
+                        </label>
+                        <label class="flex items-start space-x-3">
+                            <input type="checkbox" class="mt-1 rounded text-amber-500 focus:ring-amber-500 bg-stone-700 border-stone-600">
+                            <span>Is there a clear Change of Character (ChoCh) or Break of Structure on M15?</span>
+                        </label>
+                        <label class="flex items-start space-x-3">
+                            <input type="checkbox" class="mt-1 rounded text-amber-500 focus:ring-amber-500 bg-stone-700 border-stone-600">
+                            <span>Is there an FVG left behind to enter on?</span>
+                        </label>
+                        <label class="flex items-start space-x-3">
+                            <input type="checkbox" class="mt-1 rounded text-amber-500 focus:ring-amber-500 bg-stone-700 border-stone-600">
+                            <span class="text-amber-300 font-bold">Is Risk:Reward at least 1:2?</span>
+                        </label>
+                    </div>
+                    <p class="text-xs mt-6 text-stone-400 italic">Agar inme se 4 bhi check nahi hain, toh trade mat lo. Wait for the A+ setup.</p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Tab Navigation Logic
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        function switchTab(targetId) {
+            tabBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.target === targetId);
+            });
+            mobileNav.value = targetId;
+
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+                if (content.id === targetId) {
+                    content.classList.add('active');
+                }
+            });
+
+            // Initialize charts if specific tabs are opened
+            if (targetId === 'priceaction' && !srChartInstance) {
+                initSRChart();
+            }
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.target));
+        });
+
+        mobileNav.addEventListener('change', (e) => {
+            switchTab(e.target.value);
+        });
+
+        // Psychology Chart
+        const psychCtx = document.getElementById('psychChart').getContext('2d');
+        new Chart(psychCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Risk Mgt', 'Patience', 'Strategy Entry', 'Emotional Control', 'Overtrading (Neg)', 'Revenge (Neg)'],
+                datasets: [{
+                    label: 'Pro Trader',
+                    data: [95, 90, 80, 95, 10, 5],
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)', // Emerald
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                }, {
+                    label: 'Amateur Trader',
+                    data: [30, 20, 90, 20, 85, 90],
+                    backgroundColor: 'rgba(239, 68, 68, 0.2)', // Red
+                    borderColor: 'rgba(239, 68, 68, 1)',
+                    pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: { angleLines: { display: true }, suggestedMin: 0, suggestedMax: 100, ticks: { display: false } }
+                },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Price Action Data & Logic
+        const candleData = [
+            { id: 'bull_engulf', name: 'Bullish Engulfing', type: 'bull', html: '<div class="flex items-end space-x-1"><div class="candle-stick"><div class="wick h-4"></div><div class="body-bear h-8"></div><div class="wick h-2"></div></div><div class="candle-stick"><div class="wick h-2"></div><div class="body-bull h-14"></div><div class="wick h-4"></div></div></div>', desc: 'Downtrend ke baad aata hai. Choti red candle ko ek badi green candle poori tarah cover (engulf) kar leti hai. Ye dikhata hai ki buyers ne control le liya hai. Strong reversal signal.' },
+            { id: 'bear_engulf', name: 'Bearish Engulfing', type: 'bear', html: '<div class="flex items-start space-x-1"><div class="candle-stick"><div class="wick h-2"></div><div class="body-bull h-8"></div><div class="wick h-4"></div></div><div class="candle-stick"><div class="wick h-4"></div><div class="body-bear h-14"></div><div class="wick h-2"></div></div></div>', desc: 'Uptrend ke baad Resistance par banta hai. Choti green candle ko badi red candle kha jati hai. Sellers are in control. Expect downward move.' },
+            { id: 'hammer', name: 'Pinbar / Hammer', type: 'bull', html: '<div class="candle-stick"><div class="wick h-2"></div><div class="body-bull h-6"></div><div class="wick h-16"></div></div>', desc: 'Lamba niche ka wick (tail) aur choti body upar. Ye dikhata hai ki sellers ne price niche push kiya, par buyers ne strongly reject karke price wapas upar la diya. Support par bahut powerful hai.' },
+            { id: 'shooting', name: 'Shooting Star', type: 'bear', html: '<div class="candle-stick"><div class="wick h-16"></div><div class="body-bear h-6"></div><div class="wick h-2"></div></div>', desc: 'Uptrend mein banta hai. Lamba upar ka wick. Buyers ne push kiya par sellers ne turant reject kar diya. Resistance level pe weakness ka strong sign.' },
+            { id: 'doji', name: 'Doji (Indecision)', type: 'neutral', html: '<div class="candle-stick"><div class="wick h-10"></div><div class="h-1 w-5 bg-stone-800"></div><div class="wick h-10"></div></div>', desc: 'Open aur close lagbhag same hote hain. Market mein confusion hai. Bulls aur Bears dono equal force laga rahe hain. Trend continuation ya reversal dono ho sakta hai, wait for next candle confirmation.' },
+            { id: 'morning_star', name: 'Morning Star', type: 'bull', html: '<div class="flex items-end space-x-1"><div class="candle-stick"><div class="wick h-4"></div><div class="body-bear h-12"></div><div class="wick h-2"></div></div><div class="candle-stick mb-1"><div class="wick h-6"></div><div class="body-bear h-3"></div><div class="wick h-4"></div></div><div class="candle-stick"><div class="wick h-2"></div><div class="body-bull h-10"></div><div class="wick h-4"></div></div></div>', desc: '3-candle pattern. Badi red candle, phir ek gap down choti candle (indecision), aur phir badi green candle. Shows transition of momentum from sellers to buyers.' }
+        ];
+
+        const candleGrid = document.getElementById('candle-grid');
+        const cdDetail = document.getElementById('candle-detail');
+        const cdTitle = document.getElementById('cd-title');
+        const cdDesc = document.getElementById('cd-desc');
+
+        candleData.forEach(candle => {
+            const btn = document.createElement('button');
+            btn.className = 'bg-white p-4 rounded-xl shadow-sm border border-stone-200 hover:border-amber-400 hover:shadow-md transition-all flex flex-col items-center justify-center h-32 focus:outline-none';
+            btn.innerHTML = `<div class="mb-3">${candle.html}</div><span class="text-xs font-bold text-stone-700 text-center">${candle.name}</span>`;
+            
+            btn.onclick = () => {
+                document.querySelectorAll('#candle-grid button').forEach(b => b.classList.remove('ring-2', 'ring-amber-500'));
+                btn.classList.add('ring-2', 'ring-amber-500');
+                
+                cdTitle.textContent = candle.name;
+                cdTitle.className = `text-xl font-bold mb-2 ${candle.type === 'bull' ? 'text-emerald-700' : (candle.type === 'bear' ? 'text-rose-700' : 'text-stone-700')}`;
+                cdDesc.innerHTML = candle.desc;
+                cdDetail.classList.remove('hidden');
+            };
+            candleGrid.appendChild(btn);
+        });
+
+        // S/R Chart Logic
+        let srChartInstance = null;
+        function initSRChart() {
+            const ctx = document.getElementById('srChart').getContext('2d');
+            // Mock Price Data oscillating between levels
+            const labels = Array.from({length: 20}, (_, i) => i);
+            const priceData = [50, 55, 62, 75, 82, 78, 65, 52, 48, 55, 68, 80, 85, 76, 60, 45, 42, 50, 65, 70];
+            const resistanceData = Array(20).fill(82);
+            const supportData = Array(20).fill(48);
+
+            srChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Price Action',
+                            data: priceData,
+                            borderColor: '#292524',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Resistance (Ceiling)',
+                            data: resistanceData,
+                            borderColor: '#ef4444', // Rose/Red
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Support (Floor)',
+                            data: supportData,
+                            borderColor: '#10b981', // Emerald/Green
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: { enabled: false } // Disable tooltips for cleaner look
+                    },
+                    scales: {
+                        x: { display: false },
+                        y: { 
+                            display: true, 
+                            min: 30, max: 100,
+                            grid: { color: '#f5f5f4' }
+                        }
+                    },
+                    animation: { duration: 2000, easing: 'easeOutQuart' }
+                }
+            });
+        }
+
+        // MTF Content Logic
+        const mtfData = {
+            htf: {
+                title: 'Higher Timeframe (Daily/4-Hour) - The GPS',
+                content: 'Yahan hum OVERALL TREND dekhte hain. Kya market Higher Highs bana raha hai ya Lower Lows? Identify major Support/Resistance, weekly/daily FVG aur Order Blocks yahan mark karein. <br><br><i class="text-amber-800 font-medium">Rule: Never trade against the HTF trend. Agar Daily bullish hai, toh sirf Buy setups dhoondho.</i>'
+            },
+            itf: {
+                title: 'Intermediate Timeframe (1-Hour) - The Structure',
+                content: 'HTF level par price aane ke baad, H1 par dekhein ki kya reaction ho raha hai. Kya price ruk raha hai? Kya liquidity sweep hui hai? Yahan hum market structure change hone ka wait karte hain (e.g., Bearish trend changing to Bullish).'
+            },
+            ltf: {
+                title: 'Lower Timeframe (M15/M5) - The Sniper Entry',
+                content: 'Jab H1 pe structure aapke favor mein ho, tab M15/M5 par FVG ya chote Order Block mein entry lein. SL bilkul tight rakhein (Swing low ke niche). Ye multi-timeframe alignment aapko high Reward to Risk (1:3, 1:5) trades deta hai.'
+            }
+        };
+
+        const mtfBtns = document.querySelectorAll('.mtf-btn');
+        const mtfContentDiv = document.getElementById('mtf-content');
+
+        mtfBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                mtfBtns.forEach(b => {
+                    b.classList.remove('bg-stone-800', 'text-white');
+                    b.classList.add('bg-stone-200', 'text-stone-700');
+                });
+                btn.classList.remove('bg-stone-200', 'text-stone-700');
+                btn.classList.add('bg-stone-800', 'text-white');
+
+                const data = mtfData[btn.dataset.tf];
+                
+                // Fade effect
+                mtfContentDiv.style.opacity = 0;
+                setTimeout(() => {
+                    mtfContentDiv.innerHTML = `<h4 class="font-bold text-stone-800 mb-2">${data.title}</h4><p class="text-sm text-stone-600">${data.content}</p>`;
+                    mtfContentDiv.style.opacity = 1;
+                }, 150);
+            });
+        });
+
+    </script>
+</body>
+</html>
